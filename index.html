@@ -16,7 +16,7 @@
     --text: #e8e6e0;
     --muted: #7a7a8c;
     --user-bubble: #1e2d1e;
-    --bot-bubble: #1a1c26;
+    --bot-bubble: #1a1c2
     --green: #5aad6f;
   }
 
@@ -500,8 +500,9 @@ function loadDayCard() {
       bodyEl.textContent = `Faltan ${diff} día${diff !== 1 ? 's' : ''} para el vuelo. ¡A preparar las valijas!`;
     } else {
       dateEl.textContent = formatDateLabel(key);
-      titleEl.textContent = "🏠 Post-viaje";
-      bodyEl.textContent = "El viaje ya terminó. ¡Qué aventura increíble fue!";
+      const diff = Math.ceil((tripStart - today) / (1000 * 60 * 60 * 24));
+      titleEl.textContent = "⏳ Cuenta regresiva";
+      bodyEl.textContent = `Faltan ${diff} días para el vuelo ✈️\n¡A preparar las valijas!`;
     }
   }
 }
