@@ -4,4 +4,650 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>UK Trip Bot 🇬🇧</title>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"><style>:root{--bg:#0e0f13;--surface:#16181f;--surface2:#1e2029;--border:#2a2d3a;--accent:#c9a96e;--accent2:#7eb8c9;--text:#e8e6e0;--muted:#7a7a8c;--user-bubble:#1e2d1e;--bot-bubble:#1a1c26;--green:#5aad6f}*{box-sizing:border-box;margin:0;padding:0}body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column;max-width:480px;margin:0 auto}
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0e0f13;
+    --surface: #16181f;
+    --surface2: #1e2029;
+    --border: #2a2d3a;
+    --accent: #c9a96e;
+    --accent2: #7eb8c9;
+    --text: #e8e6e0;
+    --muted: #7a7a8c;
+    --user-bubble: #1e2d1e;
+    --bot-bubble: #1a1c26;
+    --green: #5aad6f;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    max-width: 480px;
+    margin: 0 auto;
+    position: relative;
+  }
+
+  /* Header */
+  .header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 20px 14px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+
+  .header-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .flag-icon {
+    font-size: 28px;
+    line-height: 1;
+  }
+
+  .header-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    color: var(--accent);
+    letter-spacing: 0.02em;
+  }
+
+  .header-sub {
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 300;
+  }
+
+  /* Day card */
+  .day-card {
+    background: linear-gradient(135deg, #1a1f2e 0%, #1e2029 100%);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .day-card-date {
+    font-size: 11px;
+    color: var(--accent);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 4px;
+  }
+
+  .day-card-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 15px;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+
+  .day-card-body {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.6;
+    white-space: pre-line;
+  }
+
+  /* Chat */
+  .chat-container {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 16px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .message {
+    display: flex;
+    flex-direction: column;
+    max-width: 85%;
+    animation: fadeUp 0.25s ease;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .message.user { align-self: flex-end; align-items: flex-end; }
+  .message.bot  { align-self: flex-start; align-items: flex-start; }
+
+  .bubble {
+    padding: 10px 14px;
+    border-radius: 16px;
+    font-size: 14px;
+    line-height: 1.55;
+    white-space: pre-wrap;
+  }
+
+  .user .bubble {
+    background: var(--user-bubble);
+    border: 1px solid #2e3d2e;
+    border-bottom-right-radius: 4px;
+    color: #b8e0b8;
+  }
+
+  .bot .bubble {
+    background: var(--bot-bubble);
+    border: 1px solid var(--border);
+    border-bottom-left-radius: 4px;
+    color: var(--text);
+  }
+
+  .sender-label {
+    font-size: 10px;
+    color: var(--muted);
+    margin-bottom: 3px;
+    padding: 0 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  /* Typing indicator */
+  .typing .bubble {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 12px 16px;
+  }
+
+  .dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--muted);
+    animation: bounce 1.2s infinite;
+  }
+  .dot:nth-child(2) { animation-delay: 0.2s; }
+  .dot:nth-child(3) { animation-delay: 0.4s; }
+
+  @keyframes bounce {
+    0%, 60%, 100% { transform: translateY(0); }
+    30% { transform: translateY(-5px); }
+  }
+
+  /* Input */
+  .input-area {
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 12px 16px 16px;
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+  }
+
+  .input-wrap {
+    flex: 1;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    transition: border-color 0.2s;
+  }
+
+  .input-wrap:focus-within {
+    border-color: var(--accent);
+  }
+
+  #userInput {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    resize: none;
+    max-height: 100px;
+    line-height: 1.4;
+  }
+
+  #userInput::placeholder { color: var(--muted); }
+
+  #sendBtn {
+    width: 42px; height: 42px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: background 0.2s, transform 0.1s;
+  }
+
+  #sendBtn:hover { background: #d4b07d; }
+  #sendBtn:active { transform: scale(0.94); }
+  #sendBtn:disabled { background: var(--border); cursor: not-allowed; }
+
+  #sendBtn svg { width: 18px; height: 18px; fill: var(--bg); }
+
+  /* Suggestions */
+  .suggestions {
+    padding: 0 16px 10px;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .suggestion-chip {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 6px 12px;
+    font-size: 12px;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .suggestion-chip:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: #1e1c18;
+  }
+
+  /* Status dot */
+  .status-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--green);
+    display: inline-block;
+    box-shadow: 0 0 6px var(--green);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  .status-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  /* Scrollbar */
+  .chat-container::-webkit-scrollbar { width: 4px; }
+  .chat-container::-webkit-scrollbar-track { background: transparent; }
+  .chat-container::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <span class="flag-icon">🗺️</span>
+    <div>
+      <div class="header-title">UK Trip Companion</div>
+      <div class="status-row">
+        <span class="status-dot"></span>
+        <span>Bot activo · London Marathon 2025</span>
+      </div>
+    </div>
+  </div>
+  <div class="day-card" id="dayCard">
+    <div class="day-card-date" id="dayCardDate">Cargando...</div>
+    <div class="day-card-title" id="dayCardTitle"></div>
+    <div class="day-card-body" id="dayCardBody"></div>
+  </div>
+</div>
+
+<div class="chat-container" id="chatContainer"></div>
+
+<div class="suggestions" id="suggestions">
+  <div class="suggestion-chip" onclick="sendSuggestion('¿Qué tenemos que hacer hoy?')">📅 Plan de hoy</div>
+  <div class="suggestion-chip" onclick="sendSuggestion('¿Cómo está el clima hoy?')">🌦️ Clima</div>
+  <div class="suggestion-chip" onclick="sendSuggestion('¿A qué hora abre el lugar que visitamos hoy?')">🕐 Horarios</div>
+  <div class="suggestion-chip" onclick="sendSuggestion('¿Dónde comemos hoy?')">🍽️ Restaurantes</div>
+</div>
+
+<div class="input-area">
+  <div class="input-wrap">
+    <textarea id="userInput" rows="1" placeholder="Preguntale algo al bot..."></textarea>
+  </div>
+  <button id="sendBtn" onclick="sendMessage()">
+    <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+  </button>
+</div>
+
+<script>
+const ITINERARY = `
+ITINERARIO COMPLETO — LONDON MARATHON TRIP
+
+VUELOS Y LOGÍSTICA BASE:
+- Vuelo ida: BA 248 — Mié 22/04 12:25 (EZE) → Jue 23/04 08:10 (LHR)
+- Hotel Londres: DoubleTree by Hilton London Kensington — Check-in 23/04 → Check-out 27/04
+- Auto: Retiro Lun 27/04 10:30 (London Victoria) → Devolución Dom 10/05 08:00 (Heathrow)
+- Vuelo a Madrid: IB 714 — Dom 10/05 10:50 (LHR) → 14:15 (MAD)
+- Madrid (Airbnb): Check-in 10/05 15:00 → Check-out 12/05 10:00
+- Vuelta: IB 105 — Mar 12/05 08:45 (MAD) → 16:25 (EZE)
+
+VIAJEROS: Vos (corredor de la maratón), Juli (tu pareja), Marce (tu suegra)
+
+DÍA 0 — Mié 22/04: Vuelo desde EZE. Sale BA248 a las 12:25.
+
+DÍA 1 — Jue 23/04: LLEGADA LONDRES
+08:10 Llegada LHR. Migraciones + traslado a Kensington (hasta las 11:00).
+Tarde: Kensington Gardens → Hyde Park → Notting Hill.
+Noche: cena cerca del hotel. Dormir temprano (ganarle al jet lag).
+Hotel: DoubleTree by Hilton London Kensington.
+
+DÍA 2 — Vie 24/04: ABBEY ROAD + LONDRES A PIE
+09:00 Abbey Road (St John's Wood). 10:00 Regent's Park / Primrose Hill.
+Tarde: Westminster (Big Ben exterior) → South Bank → Covent Garden → Soho.
+Noche: cena + pub.
+Hotel: DoubleTree by Hilton London Kensington.
+
+DÍA 3 — Sáb 25/04: LONDRES + FÚTBOL
+Plan A: Wembley si hay semis FA Cup. Plan B: Camden / Borough Market / miradores.
+Hotel: DoubleTree by Hilton London Kensington.
+
+DÍA 4 — Dom 26/04: MARATÓN DE LONDRES 🏃
+05:30 desayuno + salida. 07:00 traslado al start.
+09:00 carrera (confirmar hora oficial).
+Tarde: comida simple + descanso. HOY NO HAY TURISMO. Sobrevivir feliz.
+Hotel: DoubleTree by Hilton London Kensington.
+
+DÍA 5 — Lun 27/04: ROADTRIP DÍA 1 — Londres → Windsor → Stonehenge → Bath → Bristol → Cotswolds
+07:30 check-out. 10:30 retiro del auto en Victoria.
+Ruta: Victoria → Windsor (45 min, foto exterior) → Stonehenge (foto rápida) → Bath (Royal Crescent, Pulteney Bridge, 2-3h) → Bristol (Clifton Suspension Bridge) → Cotswolds.
+Llegada Cotswolds: 20:00–22:00.
+Hotel sugerido: The Swan Hotel, Bibury.
+
+DÍA 6 — Mar 28/04: ROADTRIP DÍA 2 — Cotswolds full → York
+Bibury → Burford → Bourton-on-the-Water → Lower Slaughter → Upper Slaughter → Stow-on-the-Wold (almuerzo) → Broadway → Snowshill.
+Salida hacia York: 15:30–16:30. Llegada York: 20:00–21:00.
+Hotel sugerido: The Milner York.
+
+DÍA 7 — Mié 29/04: ROADTRIP DÍA 3 — York → Durham → Alnwick Castle → Bamburgh
+08:00 York caminando: The Shambles, Murallas, York Minster exterior.
+11:00 salir → Durham exterior + river walk → Alnwick Castle (entrar, 2-3h) → Bamburgh.
+Llegada Bamburgh: 18:00–20:00.
+Hotel sugerido: The Victoria Hotel, Bamburgh.
+
+DÍA 8 — Jue 30/04: ROADTRIP DÍA 4 — Bamburgh → Edimburgo
+09:00 última caminata en la costa. 10:00 rumbo a Edimburgo (2h30).
+Tarde: Royal Mile, Calton Hill al atardecer.
+Hotel sugerido: Hilton Edinburgh Carlton.
+
+DÍA 9 — Vie 01/05: ROADTRIP DÍA 5 — Edimburgo full
+Arthur's Seat (subida, 2-3h). Dean Village. New Town walking. Castillo exterior.
+Hotel sugerido: Hilton Edinburgh Carlton (2ª noche).
+
+DÍA 10 — Sáb 02/05: ROADTRIP DÍA 6 — Edimburgo → Perth → Blair Athol Distillery → Inverness
+07:30 check-out. Ruta: Edimburgo → Perth (parada) → Blair Athol Distillery (tour whisky 1.5-2h) → Inverness.
+Llegada Inverness: 17:00–19:00.
+Hotel sugerido: Premier Inn Inverness Centre River Ness.
+
+DÍA 11 — Dom 03/05: ROADTRIP DÍA 7 — Loch Ness → Isle of Skye (Portree)
+08:00 salida. Urquhart Castle + miradores Loch Ness (2-3h).
+Luego ruta a Portree (Skye, 3h aprox).
+Llegada Portree: 16:00–18:30.
+Hotel sugerido: Cuillin Hills Hotel, Portree (el mejor del trip).
+
+DÍA 12 — Lun 04/05: ROADTRIP DÍA 8 — Skye (Storr + Quiraing) → Fort William
+07:30 salida. Old Man of Storr (2-3h) + Quiraing (2-3h).
+Salida de Skye: 14:00–16:00. Llegada Fort William: 18:00–20:30.
+Hotel sugerido: Alexandra Hotel, Fort William.
+
+DÍA 13 — Mar 05/05: ROADTRIP DÍA 9 — Fort William → Glencoe → Luss → Glasgow → Ambleside
+Glencoe miradores → Luss (Loch Lomond) → Glasgow (hasta 17:00, caminata rápida) → Ambleside.
+Llegada Ambleside: 20:00–22:30.
+Hotel sugerido: Langdale Chase Hotel.
+
+DÍA 14 — Mié 06/05: ROADTRIP DÍA 10 — Ambleside → Liverpool → Chester
+Ambleside → Liverpool (Beatles Story, Cavern Club, Albert Dock) → Chester.
+Noche: Chester.
+Hotel sugerido: The Queen At Chester Hotel.
+
+DÍA 15 — Jue 07/05: ROADTRIP DÍA 11 — Chester → Cambridge
+Chester → Cambridge (3.5-4.5h). The Backs walk, Punting si pinta.
+Hotel sugerido: Hilton Cambridge City Centre.
+
+DÍAS COLCHÓN — Vie 08/05 y Sáb 09/05: Libres. Opción de volver a un lugar favorito o acercarse a Heathrow.
+Hotel sugerido: Premier Inn London Heathrow T4 (especialmente la noche del 09/05).
+
+DÍA — Dom 10/05: DEVOLUCIÓN AUTO + VUELO MADRID
+06:30 salida. 08:00 devolución auto Heathrow. 10:50 IB714 a Madrid.
+14:15 llegada Madrid. Tarde: tapas + caminar.
+
+Lun 11/05: MADRID full (walking, tapas, compras).
+
+Mar 12/05: VUELO DE REGRESO
+06:00 salida aeropuerto. 08:45 IB105 a EZE. 16:25 llegada.
+`;
+
+const DAY_SCHEDULE = {
+  "2025-04-22": { title: "✈️ Día de vuelo — EZE", body: "12:25 sale BA248 desde EZE.\nHidratación, compresión, caminata cada 2-3hs en el avión." },
+  "2025-04-23": { title: "🛬 Llegada a Londres", body: "08:10 llegada LHR. Traslado a Kensington.\nTarde suave: Hyde Park → Notting Hill.\nHotel: DoubleTree Kensington." },
+  "2025-04-24": { title: "🎸 Abbey Road + Londres a pie", body: "09:00 Abbey Road. Regent's Park.\nTarde: Westminster → South Bank → Covent Garden → Soho.\nNoche: cena + pub." },
+  "2025-04-25": { title: "⚽ Londres + fútbol (FA Cup?)", body: "Plan A: Wembley si hay partido.\nPlan B: Camden / Borough Market / miradores." },
+  "2025-04-26": { title: "🏃 MARATÓN DE LONDRES", body: "05:30 desayuno + salida. 07:00 traslado al start.\n09:00 CARRERA.\nTarde: descanso total. ¡Lo lograste!" },
+  "2025-04-27": { title: "🚗 Roadtrip Día 1 — Cotswolds", body: "10:30 retiro del auto en Victoria.\nRuta: Windsor → Stonehenge → Bath → Bristol → Cotswolds.\nHotel: The Swan, Bibury." },
+  "2025-04-28": { title: "🌿 Roadtrip Día 2 — Cotswolds → York", body: "Bibury → Bourton-on-the-Water → Stow-on-the-Wold → Broadway.\nSalida a York: 15:30. Hotel: The Milner York." },
+  "2025-04-29": { title: "🏰 Roadtrip Día 3 — York → Alnwick → Bamburgh", body: "York a pie (Shambles, Murallas, Minster).\nDurham exterior → Alnwick Castle → Bamburgh.\nHotel: The Victoria, Bamburgh." },
+  "2025-04-30": { title: "🏴󠁧󠁢󠁳󠁣󠁴󠁿 Roadtrip Día 4 — Bamburgh → Edimburgo", body: "Costa por la mañana. Luego ruta a Edimburgo.\nRoyal Mile + Calton Hill al atardecer.\nHotel: Hilton Edinburgh Carlton." },
+  "2025-05-01": { title: "🏔️ Roadtrip Día 5 — Edimburgo full", body: "Arthur's Seat (subida). Dean Village. New Town.\nHotel: Hilton Edinburgh Carlton (2ª noche)." },
+  "2025-05-02": { title: "🥃 Roadtrip Día 6 — Highlands + Destilería → Inverness", body: "Perth → Blair Athol Distillery (tour whisky) → Inverness.\nHotel: Premier Inn Inverness Centre." },
+  "2025-05-03": { title: "🦕 Roadtrip Día 7 — Loch Ness → Skye", body: "Urquhart Castle + Loch Ness miradores.\nRuta a Portree, Isle of Skye.\nHotel: Cuillin Hills Hotel (el mejor del trip)." },
+  "2025-05-04": { title: "🌊 Roadtrip Día 8 — Skye: Storr + Quiraing → Fort William", body: "07:30 salida. Old Man of Storr + Quiraing.\nTarde: Fort William.\nHotel: Alexandra Hotel." },
+  "2025-05-05": { title: "🏔️ Roadtrip Día 9 — Glencoe → Glasgow → Ambleside", body: "Glencoe miradores → Luss (Loch Lomond) → Glasgow → Ambleside.\nHotel: Langdale Chase (Lake District)." },
+  "2025-05-06": { title: "🎵 Roadtrip Día 10 — Liverpool → Chester", body: "Beatles Story + Cavern Club + Albert Dock.\nTarde: Chester.\nHotel: The Queen At Chester." },
+  "2025-05-07": { title: "🎓 Roadtrip Día 11 — Chester → Cambridge", body: "The Backs walk. Punting si pinta.\nHotel: Hilton Cambridge City Centre." },
+  "2025-05-08": { title: "🛋️ Día colchón", body: "Libre. Opción de volver a un lugar favorito o acercarse a Heathrow sin estrés." },
+  "2025-05-09": { title: "🛋️ Día colchón — Acercarse a Heathrow", body: "Último día libre. Dormir cerca de Heathrow (Premier Inn T4) para la devolución del auto mañana." },
+  "2025-05-10": { title: "✈️ Devolución auto + Madrid", body: "08:00 devolución auto Heathrow. 10:50 IB714 a Madrid.\n15:00 check-in Airbnb. Tarde: tapas." },
+  "2025-05-11": { title: "🇪🇸 Madrid full", body: "Día libre en Madrid. Walking, tapas, compras." },
+  "2025-05-12": { title: "🏠 Vuelo de regreso", body: "06:00 salida al aeropuerto. 08:45 IB105 a EZE.\n16:25 llegada a Buenos Aires. 🎉" },
+};
+
+function getTodayKey() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+function formatDateLabel(key) {
+  const [y, m, d] = key.split('-');
+  const date = new Date(y, m - 1, d);
+  const days = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+  const months = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  return `${days[date.getDay()]} ${parseInt(d)} de ${months[parseInt(m)-1]}`;
+}
+
+function loadDayCard() {
+  const key = getTodayKey();
+  const dateEl = document.getElementById('dayCardDate');
+  const titleEl = document.getElementById('dayCardTitle');
+  const bodyEl = document.getElementById('dayCardBody');
+
+  if (DAY_SCHEDULE[key]) {
+    dateEl.textContent = formatDateLabel(key);
+    titleEl.textContent = DAY_SCHEDULE[key].title;
+    bodyEl.textContent = DAY_SCHEDULE[key].body;
+  } else {
+    const [ty,tm,td]=key.split('-').map(Number);
+    const today=new Date(ty,tm-1,td);
+    const tripStart=new Date(2025,3,22);
+    const tripEnd=new Date(2025,4,12);
+    dateEl.textContent = formatDateLabel(key);
+    if (today < tripStart) {
+      const diff = Math.ceil((tripStart - today) / (1000 * 60 * 60 * 24));
+      titleEl.textContent = "⏳ Cuenta regresiva";
+      bodyEl.textContent = `Faltan ${diff} día${diff !== 1 ? 's' : ''} para el vuelo ✈️\n¡A preparar las valijas!`;
+    } else if (today > tripEnd) {
+      titleEl.textContent = "🏠 Post-viaje";
+      bodyEl.textContent = "El viaje ya terminó. ¡Qué aventura increíble fue!";
+    } else {
+      titleEl.textContent = "🗺️ En viaje";
+      bodyEl.textContent = "Día de viaje sin actividad programada.";
+    }
+  }
+}
+
+let conversationHistory = [];
+
+function addMessage(role, text) {
+  const container = document.getElementById('chatContainer');
+  const div = document.createElement('div');
+  div.className = `message ${role}`;
+  const label = document.createElement('div');
+  label.className = 'sender-label';
+  label.textContent = role === 'user' ? 'Vos' : 'Trip Bot';
+  const bubble = document.createElement('div');
+  bubble.className = 'bubble';
+  bubble.textContent = text;
+  div.appendChild(label);
+  div.appendChild(bubble);
+  container.appendChild(div);
+  container.scrollTop = container.scrollHeight;
+  return div;
+}
+
+function addTyping() {
+  const container = document.getElementById('chatContainer');
+  const div = document.createElement('div');
+  div.className = 'message bot typing';
+  div.id = 'typingIndicator';
+  const label = document.createElement('div');
+  label.className = 'sender-label';
+  label.textContent = 'Trip Bot';
+  const bubble = document.createElement('div');
+  bubble.className = 'bubble';
+  bubble.innerHTML = '<div class="dot"></div><div class="dot"></div><div class="dot"></div>';
+  div.appendChild(label);
+  div.appendChild(bubble);
+  container.appendChild(div);
+  container.scrollTop = container.scrollHeight;
+}
+
+function removeTyping() {
+  const el = document.getElementById('typingIndicator');
+  if (el) el.remove();
+}
+
+async function sendMessage() {
+  const input = document.getElementById('userInput');
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = '';
+  input.style.height = 'auto';
+
+  addMessage('user', text);
+  conversationHistory.push({ role: 'user', content: text });
+
+  const btn = document.getElementById('sendBtn');
+  btn.disabled = true;
+  addTyping();
+
+  const today = getTodayKey();
+  const todayInfo = DAY_SCHEDULE[today];
+  const systemPrompt = `Sos el bot de viaje de un grupo de 3 personas que están haciendo el London Marathon Trip 2025. Los viajeros son: el usuario (corredor de la maratón de Londres), Juli (su pareja) y Marce (su suegra).
+
+Hoy es ${formatDateLabel(today)} (${today}).
+${todayInfo ? `El plan de hoy es: ${todayInfo.title} — ${todayInfo.body}` : 'Hoy no están en el viaje todavía o ya terminó.'}
+
+Tenés acceso al itinerario completo:
+${ITINERARY}
+
+Respondé en español, de forma amigable, concisa y útil. Podés usar emojis con moderación. Si te preguntan algo sobre horarios, clima, o info actualizada, indicá que no tenés acceso en tiempo real pero dales la mejor orientación posible basada en el itinerario. Sé como un amigo que conoce el viaje de memoria.`;
+
+  try {
+    const response = await fetch("/.netlify/functions/chat", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        
+        
+        
+      },
+      body: JSON.stringify({
+        model: "claude-haiku-4-5-20251001",
+        max_tokens: 1000,
+        system: systemPrompt,
+        messages: conversationHistory
+      })
+    });
+
+    const data = await response.json();
+    const reply = data.content?.[0]?.text || "No pude procesar eso. Intentá de nuevo.";
+    removeTyping();
+    addMessage('bot', reply);
+    conversationHistory.push({ role: 'assistant', content: reply });
+  } catch (e) {
+    removeTyping();
+    addMessage('bot', 'Hubo un error conectándome. Verificá tu conexión e intentá de nuevo.');
+  }
+
+  btn.disabled = false;
+}
+
+function sendSuggestion(text) {
+  document.getElementById('userInput').value = text;
+  sendMessage();
+}
+
+// Auto-resize textarea
+document.getElementById('userInput').addEventListener('input', function() {
+  this.style.height = 'auto';
+  this.style.height = Math.min(this.scrollHeight, 100) + 'px';
+});
+
+document.getElementById('userInput').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    sendMessage();
+  }
+});
+
+// Init
+loadDayCard();
+
+// Welcome message
+setTimeout(() => {
+  const key = getTodayKey();
+  const inTrip = DAY_SCHEDULE[key];
+  let welcome;
+  if (inTrip) {
+    welcome = `¡Buen día! 🌅 Ya sé qué tienen planeado hoy. Cualquier pregunta sobre el itinerario, horarios, o qué hacer, acá estoy. ¿En qué los ayudo?`;
+  } else {
+    const [wy,wm,wd]=key.split('-').map(Number);
+    const today=new Date(wy,wm-1,wd);
+    const tripStart=new Date(2025,3,22);
+    if (today < tripStart) {
+      const diff = Math.ceil((tripStart - today) / (1000 * 60 * 60 * 24));
+      welcome = `¡Hola! 👋 Soy el bot del viaje. Todavía faltan ${diff} días para arrancar, pero ya me sé el itinerario de memoria. ¿Querés preguntarme algo sobre el trip?`;
+    } else {
+      welcome = `¡Hola! El viaje terminó pero me acordé de todo. ¿Querés consultar algo?`;
+    }
+  }
+  addMessage('bot', welcome);
+}, 400);
+</script>
+</body>
+</html>
